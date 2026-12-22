@@ -1,0 +1,14 @@
+{
+  "_comment": "Example image-to-video graph (LTX-Video nodes from ComfyUI core). Adjust node names/models to your installation; keep the {{PLACEHOLDERS}}.",
+  "1": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": "{{VIDEO_CHECKPOINT}}"}},
+  "2": {"class_type": "LoadImage", "inputs": {"image": "{{IMAGE}}"}},
+  "3": {"class_type": "CLIPTextEncode", "inputs": {"text": "{{MOTION}}", "clip": ["1", 1]}},
+  "4": {"class_type": "CLIPTextEncode", "inputs": {"text": "{{NEGATIVE}}", "clip": ["1", 1]}},
+  "5": {"class_type": "LTXVImgToVideo", "inputs": {"positive": ["3", 0], "negative": ["4", 0], "vae": ["1", 2], "image": ["2", 0],
+        "width": "{{WIDTH}}", "height": "{{HEIGHT}}", "length": "{{FRAMES}}", "batch_size": 1}},
+  "6": {"class_type": "KSampler", "inputs": {"seed": "{{SEED}}", "steps": "{{STEPS}}", "cfg": 3.0, "sampler_name": "euler",
+        "scheduler": "simple", "denoise": 1.0, "model": ["1", 0], "positive": ["5", 0], "negative": ["5", 1], "latent_image": ["5", 2]}},
+  "7": {"class_type": "VAEDecode", "inputs": {"samples": ["6", 0], "vae": ["1", 2]}},
+  "8": {"class_type": "SaveAnimatedWEBP", "inputs": {"images": ["7", 0], "filename_prefix": "{{PREFIX}}", "fps": 24, "lossless": false,
+        "quality": 90, "method": "default"}}
+}
